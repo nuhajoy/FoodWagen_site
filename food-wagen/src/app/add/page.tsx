@@ -1,10 +1,10 @@
 // src/app/add/page.tsx
 "use client";
 
-import AddFoodModal from "@/components/AddFoodModal/page";
+import AddFoodModal from "../../components/AddFoodModal/page";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useFoods } from "@/hooks/useFoods";
+import { useFoods } from "../../hooks/useFoods";
 
 export default function AddPage() {
   const [isOpen, setIsOpen] = useState(true);

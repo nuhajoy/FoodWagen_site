@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import SearchBar from "@/components/SearchBar/page";
-import FoodList from "@/components/FoodList/page";
-import AddFoodModal from "@/components/AddFoodModal/page";
-import { useFoods } from "@/hooks/useFoods";
+import SearchBar from "../components/SearchBar/page";
+import FoodList from "../components/FoodList/page";
+import AddFoodModal from "../components/AddFoodModal/page";
+import { useFoods } from "../hooks/useFoods";
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
@@ -22,7 +22,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-gray-50 overflow-x-hidden">
       {/* HERO SECTION */}
-      <section className="relative flex flex-col md:flex-row items-center justify-center md:justify-between px-6 md:px-20 py-10 bg-[#FFB30E] overflow-hidden">
+      <section className="relative flex flex-col md:flex-row items-center justify-center md:justify-between px-6 md:px-20 py-5 bg-[#FFB30E] overflow-hidden">
         <div className="max-w-xl text-white text-center md:text-left">
           <h1 className="text-5xl md:text-6xl font-extrabold mb-4 leading-tight">
             Are you starving?
@@ -60,20 +60,18 @@ export default function HomePage() {
         </div>
 
         {/* Right side image */}
-        <div className="relative mt-10 md:mt-0 md:ml-10 w-full max-w-[480px]">
+        <div className=" max-w-[480px]">
           <img
             src="../image.png"
             alt="Bowl of noodles"
-            className="w-full h-auto object-contain"
+            className="w-50% h-auto  "
           />
         </div>
       </section>
 
       {/* FEATURED MEALS SECTION */}
       <section className="max-w-7xl mx-auto px-4 py-16">
-        <h2 className="text-3xl font-bold text-center mb-10  text-black">
-          Featured Meals
-        </h2>
+        <h2 className="text-3xl font-bold text-center mb-10 text-black">Featured Meals</h2>
         <FoodList
           foods={foods}
           loading={loading}

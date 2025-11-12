@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { api } from "../../lib/api";
-import Loader from "@/components/Loader/page";
+import Loader from "../../components/Loader/page";
 
 interface Props {
   id: string;
@@ -53,7 +53,7 @@ export default function DeleteFoodModal({
           </button>
           <button
             onClick={onClose}
-            className="food-btn flex-1 border border-gray-300 py-3 rounded-lg"
+            className="food-btn flex-1 border border-gray-300 py-3 rounded-lg text-black"
           >
             Cancel
           </button>

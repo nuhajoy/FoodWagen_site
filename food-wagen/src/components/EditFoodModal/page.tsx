@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { api, Food } from "../../lib/api";
 import { validateFood } from "../../utils/validation";
-import Loader from "@/components/Loader/page";
+import Loader from "../../components/Loader/page";
 
 interface Props {
   id: string;

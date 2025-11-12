@@ -1,7 +1,7 @@
 // src/components/FoodList.tsx
-import FoodCard from "@/components/FoodCard/page";
-import Loader from "@/components/Loader/page";
-import { Food } from "@/lib/api";
+import FoodCard from "../../components/FoodCard/page";
+import Loader from "../../components/Loader/page";
+import { Food } from "../../lib/api";
 
 interface Props {
   foods: Food[];

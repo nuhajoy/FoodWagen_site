@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { api } from "../../lib/api";
 import { validateFood } from "../../utils/validation";
-import Loader from "@/components/Loader/page";
+import Loader from "../../components/Loader/page";
 
 interface Props {
   isOpen: boolean;
@@ -239,7 +239,7 @@ export default function AddFoodModal({ isOpen, onClose, onSuccess }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 border border-gray-300 py-3 rounded-lg"
+              className="flex-1 border border-gray-300 py-3 rounded-lg text-black"
             >
               Cancel
             </button>

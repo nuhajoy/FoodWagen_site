@@ -1,10 +1,10 @@
 // src/app/delete/[id]/page.tsx
 "use client";
 
-import DeleteFoodModal from "@/components/DeleteFoodModal/page";
+import DeleteFoodModal from "../../../components/DeleteFoodModal/page";
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useFoods } from "@/hooks/useFoods";
+import { useFoods } from "../../../hooks/useFoods";
 
 export default function DeletePage() {
   const [isOpen, setIsOpen] = useState(true);
