@@ -1,53 +1,33 @@
-'use client';
+// src/components/SearchBar.tsx
+"use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from "react";
 
-interface SearchBarProps {
-  onSearch: (searchTerm: string) => void;
-  placeholder?: string;
+interface Props {
+  onSearch: (query: string) => void;
 }
 
-function SearchBar({ onSearch, placeholder = "Search food items..." }: SearchBarProps) {
-  const [searchTerm, setSearchTerm] = useState('');
+export default function SearchBar({ onSearch }: Props) {
+  const [query, setQuery] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearch(searchTerm);
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setSearchTerm(value);
-    // Real-time search as user types
-    onSearch(value);
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => onSearch(query), 300);
+    return () => clearTimeout(timer);
+  }, [query, onSearch]);
 
   return (
-    <form 
-      onSubmit={handleSubmit} 
-      className="food-search-form"
-      data-testid="food-search-form"
-    >
-      <div className="food-search-container">
-        <input
-          type="text"
-          value={searchTerm}
-          onChange={handleInputChange}
-          placeholder={placeholder}
-          className="food-search-input"
-          data-testid="food-search-input"
-          name="food_search"
-        />
-        <button 
-          type="submit" 
-          className="food-search-btn"
-          data-testid="food-search-btn"
-        >
-          Search Food
-        </button>
-      </div>
-    </form>
+    <div className="flex gap-2 w-full max-w-md">
+      <input
+        id="food-search"
+        type="text"
+        placeholder="What do you like to eat today?"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        className="food-input flex-1"
+      />
+      <button className="food-btn rounded-lg bg-orange-500 px-6 py-3 text-white font-medium hover:bg-orange-600 transition">
+        Find Meal
+      </button>
+    </div>
   );
 }
-
-export default SearchBar;

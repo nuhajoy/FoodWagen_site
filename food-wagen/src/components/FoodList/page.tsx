@@ -1,81 +1,47 @@
-'use client';
+// src/components/FoodList.tsx
+import FoodCard from "@/components/FoodCard/page";
+import Loader from "@/components/Loader/page";
+import { Food } from "@/lib/api";
 
-import { useState, useEffect } from 'react';
-import FoodCard from '../FoodCard/page';
-import { foodService, Food } from '../../lib/api';
-import Loader from '../Loader/page';
-
-function FoodList() {
-  const [foods, setFoods] = useState<Food[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchFoods();
-  }, []);
-
-  const fetchFoods = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await foodService.getFoods();
-      setFoods(data);
-    } catch (err) {
-      setError('Failed to load foods. Please try again later.');
-      console.error('Error fetching foods:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    try {
-      await foodService.deleteFood(id);
-      setFoods(foods.filter(food => food.id !== id));
-    } catch (err) {
-      setError('Failed to delete food. Please try again.');
-      console.error('Error deleting food:', err);
-    }
-  };
-
-  if (loading) {
-    return <Loader />;
-  }
-
-  if (error) {
-    return (
-      <div className="food-error" role="alert">
-        <p>{error}</p>
-        <button 
-          onClick={fetchFoods} 
-          className="food-retry-btn"
-          data-testid="food-retry-btn"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
-
-  if (foods.length === 0) {
-    return (
-      <div className="food-empty">
-        <p>No foods available. Add some foods to get started!</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="food-list" data-testid="food-list">
-      {foods.map((food) => (
-        <FoodCard 
-          key={food.id} 
-          food={food} 
-          onDelete={handleDelete}
-        />
-      ))}
-    </div>
-  );
+interface Props {
+  foods: Food[];
+  loading: boolean;
+  error: string | null;
+  onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
-export default FoodList;
+export default function FoodList({
+  foods,
+  loading,
+  error,
+  onEdit,
+  onDelete,
+}: Props) {
+  if (loading) return <Loader />;
+  if (error)
+    return <div className="text-center text-red-600 py-8">{error}</div>;
+  if (!foods || foods.length === 0)
+    return (
+      <div className="empty-state-message text-center py-12">
+        <h3 className="text-xl font-semibold">No items available</h3>
+        <p className="text-gray-600 mt-2">Try adding a new food item!</p>
+      </div>
+    );
+
+  return (
+    <section
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+      aria-live="polite"
+    >
+      {foods.map((food) => (
+        <FoodCard
+          key={food.id}
+          food={food}
+          onEdit={() => onEdit(food.id)}
+          onDelete={() => onDelete(food.id)}
+        />
+      ))}
+    </section>
+  );
+}

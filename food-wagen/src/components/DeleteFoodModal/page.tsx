@@ -1,108 +1,64 @@
+// src/components/DeleteFoodModal.tsx
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
-import Loader from "./Loader";
+import { api } from "../../lib/api";
+import Loader from "@/components/Loader/page";
 
-interface DeleteFoodModalProps {
+interface Props {
+  id: string;
   isOpen: boolean;
   onClose: () => void;
-  foodId: string;
-  onUpdate?: () => void;
+  onSuccess: () => void;
 }
 
 export default function DeleteFoodModal({
+  id,
   isOpen,
   onClose,
-  foodId,
-  onUpdate,
-}: DeleteFoodModalProps) {
+  onSuccess,
+}: Props) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+
+  if (!isOpen) return null;
 
   const handleDelete = async () => {
     setLoading(true);
-    setError("");
     try {
-      const response = await fetch(
-        `https://6852821e0594059b23cdd834.mockapi.io/Food/${foodId}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      if (!response.ok) throw new Error("Failed to delete food");
-
+      await api.deleteFood(id);
+      onSuccess();
       onClose();
-      onUpdate?.();
-    } catch (err) {
-      console.error("Error deleting food:", err);
-      setError("Failed to delete food. Please try again.");
+    } catch {
+      alert("Failed to delete");
     } finally {
       setLoading(false);
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
-      data-test-id="food-delete-modal"
-    >
-      <div className="bg-white rounded-lg max-w-md w-full">
-        {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b">
-          <h2 className="text-xl font-bold text-gray-900">Delete Food</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl text-center">
+        <h2 className="text-2xl font-bold text-red-600 mb-4">Delete Meal</h2>
+        <p>
+          Are you sure you want to delete this meal? Actions cannot be reversed.
+        </p>
+        <div className="flex gap-3 mt-6">
+          <button
+            onClick={handleDelete}
+            disabled={loading}
+            className="food-btn flex-1 bg-red-500 text-white py-3 rounded-lg hover:bg-red-600 disabled:opacity-70"
+            data-test-id="food-delete-confirm"
+          >
+            {loading ? "Deleting..." : "Yes"}
+          </button>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
-            disabled={loading}
-            data-test-id="food-delete-modal-close"
+            className="food-btn flex-1 border border-gray-300 py-3 rounded-lg"
           >
-            <X size={24} />
+            Cancel
           </button>
         </div>
-
-        {/* Content */}
-        <div className="p-6">
-          <p className="text-gray-600 mb-6">
-            Are you sure you want to delete this food item? This action cannot
-            be undone.
-          </p>
-
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded mb-4">
-              {error}
-            </div>
-          )}
-
-          {/* Buttons */}
-          <div className="flex gap-3">
-            <button
-              onClick={handleDelete}
-              disabled={loading}
-              className="flex-1 px-6 py-2.5 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              data-test-id="food-delete-confirm-btn"
-            >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <Loader size="sm" /> Deleting...
-                </span>
-              ) : (
-                "Delete Food"
-              )}
-            </button>
-            <button
-              onClick={onClose}
-              disabled={loading}
-              className="flex-1 px-6 py-2.5 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              data-test-id="food-delete-cancel-btn"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
+        {loading && <Loader />}
       </div>
     </div>
   );

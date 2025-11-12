@@ -1,109 +1,119 @@
-const API_BASE_URL = 'https://6852821e0594059b23cdd834.mockapi.io';
+// src/lib/api.ts
+const API_BASE = "https://6852821e0594059b23cdd834.mockapi.io";
 
 export interface Food {
-  id?: string;
+  id: string;
+  // normalized (UI) fields
   name: string;
-  price: string;
+  rating: number;
   image: string;
-  rating?: number;
-  restaurant?: {
-    name: string;
-    logo: string;
-    status: 'Open Now' | 'Closed';
+  restaurant: string;
+  restaurant_logo: string;
+  restaurant_status: "Open Now" | "Closed";
+  price: number;
+}
+
+/**
+ * Raw shape returned by the API can vary. Normalize it to our UI shape.
+ */
+function normalizeRaw(raw: any): Food {
+  return {
+    id: String(raw.id ?? ""),
+    name:
+      raw.food_name ?? raw.name ?? raw.title ?? raw.foodName ?? "Untitled Food",
+    rating: Number(raw.food_rating ?? raw.rating ?? 0),
+    image:
+      raw.food_image ??
+      raw.image ??
+      raw.food_image_url ??
+      raw.photo ??
+      "/assets/images/placeholder-food.png",
+    restaurant:
+      raw.restaurant_name ??
+      (raw.restaurant && (raw.restaurant.name || raw.restaurant_name)) ??
+      "Unknown",
+    restaurant_logo:
+      raw.restaurant_logo ??
+      (raw.restaurant && (raw.restaurant.logo || raw.restaurant_logo)) ??
+      "",
+    restaurant_status:
+      raw.restaurant_status ??
+      (raw.restaurant && raw.restaurant.status) ??
+      "Closed",
+    price: Number(raw.price ?? raw.food_price ?? 0),
   };
 }
 
-export interface CreateFoodData {
-  name: string;
-  price: string;
-  image: string;
-  rating: number;
-  restaurant_name: string;
-  restaurant_logo: string;
-  restaurant_status: 'Open Now' | 'Closed';
-}
+export const api = {
+  async getFoods(search?: string): Promise<Food[]> {
+    const url = search
+      ? `${API_BASE}/Food?name=${encodeURIComponent(search)}`
+      : `${API_BASE}/Food`;
 
-class FoodService {
-  async getFoods(searchParam?: string): Promise<Food[]> {
-    const url = searchParam 
-      ? `${API_BASE_URL}/Food?name=${encodeURIComponent(searchParam)}`
-      : `${API_BASE_URL}/Food`;
-    
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error('Failed to fetch foods');
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Failed to fetch foods");
+    const raw = await res.json();
+    // Map/normalize each returned item
+    if (!Array.isArray(raw)) {
+      // if API returns single object for some reason
+      return [normalizeRaw(raw)];
     }
-    return response.json();
-  }
+    return raw.map(normalizeRaw);
+  },
 
-  async createFood(foodData: CreateFoodData): Promise<Food> {
-    const response = await fetch(`${API_BASE_URL}/Food`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name: foodData.name,
-        price: foodData.price,
-        image: foodData.image,
-        rating: foodData.rating,
-        restaurant: {
-          name: foodData.restaurant_name,
-          logo: foodData.restaurant_logo,
-          status: foodData.restaurant_status,
-        },
-      }),
+  /**
+   * Accepts UI-friendly object (Food minus id) or snake_case shape;
+   * converts to API snake_case fields before posting.
+   */
+  async createFood(data: Partial<Food> & Record<string, any>): Promise<Food> {
+    // convert to API expected payload (snake_case)
+    const payload = {
+      food_name: data.name ?? data.food_name,
+      food_rating: Number(data.rating ?? data.food_rating ?? 0),
+      food_image: data.image ?? data.food_image,
+      restaurant_name: data.restaurant ?? data.restaurant_name,
+      restaurant_logo: data.restaurant_logo ?? data.restaurant_logo,
+      restaurant_status:
+        data.restaurant_status ?? data.restaurantStatus ?? "Open Now",
+      price: Number(data.price ?? 0),
+    };
+
+    const res = await fetch(`${API_BASE}/Food`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     });
-    
-    if (!response.ok) {
-      throw new Error('Failed to create food');
-    }
-    return response.json();
-  }
 
-  async updateFood(id: string, foodData: Partial<CreateFoodData>): Promise<Food> {
-    const response = await fetch(`${API_BASE_URL}/Food/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name: foodData.name,
-        price: foodData.price,
-        image: foodData.image,
-        rating: foodData.rating,
-        restaurant: foodData.restaurant_name ? {
-          name: foodData.restaurant_name,
-          logo: foodData.restaurant_logo,
-          status: foodData.restaurant_status,
-        } : undefined,
-      }),
+    if (!res.ok) throw new Error("Failed to create food");
+    const raw = await res.json();
+    return normalizeRaw(raw);
+  },
+
+  async updateFood(id: string, data: Partial<Food> & Record<string, any>) {
+    const payload = {
+      food_name: data.name ?? data.food_name,
+      food_rating: Number(data.rating ?? data.food_rating ?? 0),
+      food_image: data.image ?? data.food_image,
+      restaurant_name: data.restaurant ?? data.restaurant_name,
+      restaurant_logo: data.restaurant_logo ?? data.restaurant_logo,
+      restaurant_status:
+        data.restaurant_status ?? data.restaurantStatus ?? "Open Now",
+      price: Number(data.price ?? 0),
+    };
+
+    const res = await fetch(`${API_BASE}/Food/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     });
-    
-    if (!response.ok) {
-      throw new Error('Failed to update food');
-    }
-    return response.json();
-  }
+
+    if (!res.ok) throw new Error("Failed to update food");
+    const raw = await res.json();
+    return normalizeRaw(raw);
+  },
 
   async deleteFood(id: string): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/Food/${id}`, {
-      method: 'DELETE',
-    });
-    
-    if (!response.ok) {
-      throw new Error('Failed to delete food');
-    }
-  }
-}
-
-export const foodService = new FoodService();import axios from "axios";
-
-const API_BASE = "https://6852821e0594059b23cdd834.mockapi.io/Food";
-
-export const getFoods = async () => axios.get(API_BASE);
-export const createFood = async (data: any) => axios.post(API_BASE, data);
-export const updateFood = async (id: string, data: any) =>
-  axios.put(`${API_BASE}/${id}`, data);
-export const deleteFood = async (id: string) =>
-  axios.delete(`${API_BASE}/${id}`);
+    const res = await fetch(`${API_BASE}/Food/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("Failed to delete food");
+  },
+};

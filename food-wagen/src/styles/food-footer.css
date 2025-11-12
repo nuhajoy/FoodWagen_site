@@ -1,0 +1,16 @@
+.food-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+
+.food-footer-link {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.food-footer-link:hover {
+  text-decoration: underline;
+}
